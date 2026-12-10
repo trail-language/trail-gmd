@@ -41,3 +41,10 @@ def test_capabilities(gmd_source):
     assert caps.frequency == "annual" and "Global Macro Database" in caps.provenance
     # entities are ISO3 countries; the engine remaps them onto stocks via meta.country
     assert caps.entity_dim == "country"
+
+
+def test_provides_meta_is_false(gmd_source):
+    """Audit F9: gmd serves no meta.* field, so provides_meta must not claim it does."""
+    caps = gmd_source.capabilities()
+    assert caps.provides_meta is False
+    assert not any(f.startswith("meta.") for f in gmd_source.available_fields())

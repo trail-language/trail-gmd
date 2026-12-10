@@ -48,7 +48,7 @@ class GmdSource(DataSource):
     def load(self, request: LoadRequest) -> pl.DataFrame:
         _cite()
         fields, periods = request.fields, request.periods
-        version = fetch.resolve_version(self.version)
+        version = fetch.resolve_version(self.version, cache_dir=self.cache_dir)
         path = fetch.fetch_csv(version, self.cache_dir)
         panel = convert.to_panel(path, fields, historical_only=self.historical_only)
         if self._countries:
@@ -75,7 +75,6 @@ class GmdSource(DataSource):
             frequency="annual",
             entity_dim="country",  # entities are ISO3 countries, remapped onto stocks via meta.country
             bridge_field="meta.country",  # the engine reads this instead of hardcoding the dimension
-            provides_meta=True,
             provenance="Global Macro Database (NBER WP 33714)",
         )
 
