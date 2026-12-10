@@ -27,7 +27,7 @@ precedence:
 
 ```trail
 model factor {
-  export revenue = income.revenue        # from fmp - entity-keyed, native to the stock
+  export revenue = fmp.revenue           # from fmp - entity-keyed, native to the stock
   export cpi     = gmd.CPI                # from gmd - country-keyed, bridged via meta.country
 }
 ```
