@@ -142,6 +142,8 @@ Required citation:
 
 trail-gmd prints this citation as a `GmdCitationNotice` warning (not stdout) the first time a load
 happens in a process, and never bundles, re-hosts, or commits GMD data - it fetches on demand and
-caches only on your machine (`cache_dir`).
+caches only on your machine (`cache_dir`). `tests/fixtures/gmd_sample.csv` is not a GMD extract:
+it carries GMD's column schema with invented values, so the suite can run offline without
+committing any of the licensed data.
 
 Code: MIT. Data: CC BY-NC-SA 4.0 + GMD Research Use Terms (non-commercial), fetched on demand.
