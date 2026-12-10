@@ -42,7 +42,8 @@ def default_cache_dir() -> Path:
     return Path(env) if env else Path.home() / ".cache" / "trail-gmd"
 
 
-def resolve_version(version: str = "current", *, client: httpx.Client | None = None) -> str:
+def resolve_version(version: str = "current", *, client: httpx.Client | None = None,
+                    cache_dir: str | os.PathLike | None = None) -> str:
     """Return a concrete `YYYY_MM` version. `current` resolves to the latest via helpers/versions.csv."""
     if version and version != "current":
         return version
@@ -58,7 +59,8 @@ def resolve_version(version: str = "current", *, client: httpx.Client | None = N
             raise RuntimeError("E-GMD-VERSION versions.csv has no versions")
         return max(versions, key=_version_key)
     except (httpx.HTTPError, OSError) as e:
-        cached = _newest_cached(default_cache_dir())
+        # the warm-cache fallback must look where the user configured, not only the default dir
+        cached = _newest_cached(Path(cache_dir) if cache_dir else default_cache_dir())
         if cached is not None:  # warm cache: a flaky network must not block a load
             warnings.warn(f"W-GMD-OFFLINE version resolution failed ({e}); using cached "
                           f"release {cached}", GmdFetchWarning, stacklevel=2)

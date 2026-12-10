@@ -43,3 +43,24 @@ def test_offline_without_cache_raises(tmp_path, monkeypatch):
 
     with pytest.raises(httpx.ConnectError):
         fetch.resolve_version("current", client=_DeadClient())
+
+
+def test_offline_fallback_honors_explicit_cache_dir(tmp_path, monkeypatch):
+    """Audit F7: the warm-cache fallback must use the configured cache_dir, not only the default."""
+    (tmp_path / "GMD_2024_12.csv").write_text("ISO3,year\n")
+
+    def _no_default():
+        raise AssertionError("fallback must not consult default_cache_dir when cache_dir is given")
+
+    monkeypatch.setattr(fetch, "default_cache_dir", _no_default)
+
+    class _DeadClient:
+        def get(self, url):
+            raise httpx.ConnectError("offline")
+
+        def close(self):
+            pass
+
+    with pytest.warns(fetch.GmdFetchWarning, match="W-GMD-OFFLINE"):
+        v = fetch.resolve_version("current", client=_DeadClient(), cache_dir=tmp_path)
+    assert v == "2024_12"

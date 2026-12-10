@@ -48,7 +48,7 @@ class GmdSource(DataSource):
     def load(self, request: LoadRequest) -> pl.DataFrame:
         _cite()
         fields, periods = request.fields, request.periods
-        version = fetch.resolve_version(self.version)
+        version = fetch.resolve_version(self.version, cache_dir=self.cache_dir)
         path = fetch.fetch_csv(version, self.cache_dir)
         panel = convert.to_panel(path, fields, historical_only=self.historical_only)
         if self._countries:
